@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Altınküre Teknokent Koleji</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none}
+  body{height:100vh;width:100vw;overflow:hidden;background:#090909;color:#fff;font-family:Arial,sans-serif}
+  .ust{position:fixed;top:15px;left:15px;z-index:10;display:flex;align-items:center;gap:14px;background:#121212;border:2px solid #d4af37;border-radius:16px;padding:10px 18px}
+  .logo{width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #d4af37}
+  .ad{font-size:16px;font-weight:bold;color:#f3cf65;letter-spacing:.5px}
+  #saat{font-size:32px;font-weight:bold;margin-left:6px}
+  .ses{padding:8px 14px;font-weight:bold;background:#d4af37;color:#000;border:none;border-radius:8px;cursor:pointer}
+  .arka{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:420px;height:420px;border-radius:50%;opacity:.06;pointer-events:none;z-index:1}
+  canvas{position:fixed;top:0;left:0;z-index:2;cursor:crosshair;touch-action:none}
+  .arac{position:fixed;bottom:20px;right:20px;z-index:10;display:flex;gap:10px}
+  .kutu{position:relative}
+  .btn{width:58px;height:58px;border-radius:14px;background:#161616;border:2px solid #555;color:#fff;font-size:20px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .btn span{font-size:11px;margin-top:2px;color:#f3cf65}
+  .btn.aktif{border-color:#f3cf65;background:#2b2410}
+  #duzelt{border-color:#2ecc71;background:#102b1c;box-shadow:0 0 12px #2ecc7155}#duzelt span{color:#2ecc71;font-weight:bold}
+  #geri{opacity:.45;border-color:#444;cursor:default}#geri span{color:#888}
+  #geri.mavi{opacity:1;background:#0d2b4d;border-color:#0088ff;box-shadow:0 0 14px #0088ff88;cursor:pointer}#geri.mavi span{color:#66b8ff}
+  .menu{position:absolute;bottom:68px;right:0;background:#141414;border:2px solid #d4af37;border-radius:12px;padding:10px;display:none;flex-direction:column;gap:8px;width:195px}
+  .menu.acik{display:flex}
+  .renkler{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .renk{width:28px;height:28px;border-radius:50%;border:2px solid #444;cursor:pointer}
+  .renk.secili{border-color:#fff;transform:scale(1.15)}
+  .boyut{display:flex;justify-content:space-around;align-items:center}
+  .b{width:34px;height:34px;border-radius:50%;background:#222;border:1px solid #d4af37;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .b.secili{background:#4d3e14}
+  .nokta{background:#fff;border-radius:50%}
+  .sil{background:#c0392b;color:#fff;border:none;padding:7px;border-radius:6px;font-weight:bold;cursor:pointer}
+  @media (max-width: 768px) {
+  .ust { top: 10px; left: 10px; right: 10px; padding: 8px 12px; gap: 8px; justify-content: space-between; }
+  .logo { width: 40px; height: 40px; }
+  .ad { font-size: 12px; max-width: 110px; line-height: 1.2; }
+  #saat { font-size: 20px; margin-left: 0; }
+  .ses { padding: 6px 10px; font-size: 12px; }
+  .arka { width: 260px; height: 260px; }
+  .arac { bottom: 14px; right: 14px; gap: 8px; }
+  .btn { width: 52px; height: 52px; font-size: 18px; }
+}
+
+</style>
+</head>
+<body>
+<div class="ust">
+  <img src="logo.jpg" class="logo">
+  <div class="ad">ALTINKÜRE TEKNOKENT KOLEJİ</div>
+  <div id="saat">00:00:00</div>
+  <button class="ses" onclick="soyle()">🔊 Söyle</button>
+</div>
+<img src="logo.jpg" class="arka">
+<canvas id="c"></canvas>
+
+<div class="arac">
+  <button class="btn" id="geri" onclick="geriAl()">↩️<span>Geri Al</span></button>
+  <button class="btn" id="duzelt" onclick="aiDuzelt()">✨<span>Düzelt</span></button>
+  <div class="kutu">
+    <div class="menu" id="kMenu">
+      <div class="renkler" id="rList"></div>
+      <input type="color" id="ozel" value="#f3cf65" style="width:100%;height:26px">
+      <div class="boyut" id="kBoy">
+        <div class="b" onclick="kSec(3,this)"><div class="nokta" style="width:5px;height:5px"></div></div>
+        <div class="b secili" onclick="kSec(8,this)"><div class="nokta" style="width:10px;height:10px"></div></div>
+        <div class="b" onclick="kSec(16,this)"><div class="nokta" style="width:16px;height:16px"></div></div>
+        <div class="b" onclick="kSec(26,this)"><div class="nokta" style="width:22px;height:22px"></div></div>
+      </div>
+    </div>
+    <button class="btn aktif" id="kBtn" onclick="ac('k')">✏️<span>Kalem</span></button>
+  </div>
+  <div class="kutu">
+    <div class="menu" id="sMenu">
+      <div class="boyut" id="sBoy">
+        <div class="b" onclick="sSec(15,this)"><div class="nokta" style="width:8px;height:8px"></div></div>
+        <div class="b secili" onclick="sSec(35,this)"><div class="nokta" style="width:15px;height:15px"></div></div>
+        <div class="b" onclick="sSec(65,this)"><div class="nokta" style="width:22px;height:22px"></div></div>
+        <div class="b" onclick="sSec(100,this)"><div class="nokta" style="width:28px;height:28px"></div></div>
+      </div>
+      <button class="sil" onclick="temizle()">🗑️ Tümünü Temizle</button>
+    </div>
+    <button class="btn" id="sBtn" onclick="ac('s')">🧽<span>Silgi</span></button>
+  </div>
+</div>
+
+<script>
+const API_KEY = "AQ.Ab8RN6K8maAjBo8Z7RF8laHr"+"IWIGkrzsvybOGG_Wtc3V8qYQaw";
+
+const sEl=document.getElementById('saat'),tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const yerel=()=>new Intl.DateTimeFormat('tr-TR',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+setInterval(()=>sEl.textContent=yerel(),1000);sEl.textContent=yerel();
+function soyle(){const p=yerel().split(':'),u=new SpeechSynthesisUtterance(`Altınküre Teknokent Koleji. Yerel saat ${+p[0]} ${+p[1]}`);u.lang='tr-TR';speechSynthesis.speak(u);}
+let sonYaziOncesi = null;
+
+const c=document.getElementById('c'),ctx=c.getContext('2d'),gBtn=document.getElementById('geri'),dBtn=document.getElementById('duzelt');
+let gecmis=[],tumNoktalar=[],sonRenk='#f3cf65',cizildi=false,ciziyor=false,mod='k',renk='#f3cf65',kB=8,sB=35;
+function boyut(){const son=gecmis[gecmis.length-1];c.width=innerWidth;c.height=innerHeight;if(son)ctx.putImageData(son,0,0);}
+addEventListener('resize',boyut);boyut();
+
+function kaydet(sil){if(gecmis.length>25)gecmis.shift();gecmis.push(ctx.getImageData(0,0,c.width,c.height));if(sil&&gecmis.length)gBtn.classList.add('mavi');}
+function geriAl(){if(!gecmis.length)return;ctx.putImageData(gecmis.pop(),0,0);tumNoktalar=[];if(!gecmis.length){gBtn.classList.remove('mavi');cizildi=false;}}
+function temizle(){if(!cizildi)return;kaydet(true);ctx.clearRect(0,0,c.width,c.height);tumNoktalar=[];document.getElementById('sMenu').classList.remove('acik');}
+
+['#f3cf65','#fff','#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#32ade6','#007aff','#5856d6','#af52de','#ff2d55','#a2845e','#8e8e93','#00ff88'].forEach((r,i)=>{
+  const d=document.createElement('div');d.className='renk'+(i?'':' secili');d.style.background=r;
+  d.onclick=()=>{renk=r;document.querySelectorAll('.renk').forEach(x=>x.classList.remove('secili'));d.classList.add('secili');};
+  document.getElementById('rList').appendChild(d);
+});
+document.getElementById('ozel').oninput=e=>renk=e.target.value;
+
+function ac(t){mod=t;document.getElementById('kBtn').classList.toggle('aktif',t==='k');document.getElementById('sBtn').classList.toggle('aktif',t==='s');document.getElementById('kMenu').classList.toggle('acik',t==='k'&&!document.getElementById('kMenu').classList.contains('acik'));document.getElementById('sMenu').classList.toggle('acik',t==='s'&&!document.getElementById('sMenu').classList.contains('acik'));}
+function kSec(b,el){kB=b;document.querySelectorAll('#kBoy .b').forEach(x=>x.classList.remove('secili'));el.classList.add('secili');}
+function sSec(b,el){sB=b;document.querySelectorAll('#sBoy .b').forEach(x=>x.classList.remove('secili'));el.classList.add('secili');}
+
+const pos=e=>e.touches?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};
+function basla(e){
+  const p=pos(e);
+ if(mod==='k'){if(!tumNoktalar.length)sonYaziOncesi=ctx.getImageData(0,0,c.width,c.height);cizildi=true;sonRenk=renk;kaydet(false);tumNoktalar.push(p);}
+  else if(cizildi){kaydet(true);tumNoktalar=[];}
+  ciziyor=true;document.querySelectorAll('.menu').forEach(m=>m.classList.remove('acik'));ctx.beginPath();ctx.moveTo(p.x,p.y);ciz(e);
+}
+function ciz(e){
+  if(!ciziyor)return;const p=pos(e);if(mod==='k')tumNoktalar.push(p);
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation=mod==='k'?'source-over':'destination-out';
+  ctx.strokeStyle=renk;ctx.lineWidth=mod==='k'?kB:sB;ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);
+}
+function bitir(){ciziyor=false;}
+c.onmousedown=basla;c.onmousemove=ciz;window.onmouseup=bitir;
+c.addEventListener('touchstart', e => { e.preventDefault(); basla(e); }, { passive: false });
+c.addEventListener('touchmove', e => { e.preventDefault(); ciz(e); }, { passive: false });
+window.addEventListener('touchend', bitir);
+
+
+// Yapay Zeka (Gemini) ile El Yazısını Okuyup Düzgün Harflere Çevirme
+async function aiDuzelt(){
+      if(!sessionStorage.getItem('uyariGosterildi')){
+    alert("Bilgi: Yapay zeka el yazısını bazen yanlış düzeltebilir.");
+    sessionStorage.setItem('uyariGosterildi','evet');
+  }
+  if(!tumNoktalar.length)return;
+  if(API_KEY==="BURAYA_ANAHTARINI_YAPISTIR"){alert("Lütfen kodun içindeki BURAYA_ANAHTARINI_YAPISTIR kısmına API anahtarını yapıştır!");return;}
+
+  let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;
+  tumNoktalar.forEach(p=>{if(p.x<x1)x1=p.x;if(p.x>x2)x2=p.x;if(p.y<y1)y1=p.y;if(p.y>y2)y2=p.y;});
+  const w=Math.max(40,x2-x1),h=Math.max(40,y2-y1);
+
+  const pad=25,cx=Math.max(0,x1-pad),cy=Math.max(0,y1-pad),cw=Math.min(c.width-cx,w+pad*2),ch=Math.min(c.height-cy,h+pad*2);
+const tmp=document.createElement('canvas');tmp.width=Math.min(600,cw);tmp.height=Math.round(tmp.width*(ch/cw));
+const tx=tmp.getContext('2d');tx.fillStyle='#000';tx.fillRect(0,0,tmp.width,tmp.height);
+tx.drawImage(c,cx,cy,cw,ch,0,0,tmp.width,tmp.height);
+const base64Img=tmp.toDataURL('image/jpeg',0.6).split(',')[1];
+
+  dBtn.querySelector('span').textContent="Okuyor...";
+  try{
+const host = "generativelanguage." + "googleapis.com";
+const url = `https://${host}/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
+const res = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:"Bu siyah tahtadaki el yazısı kelimenin tamamını oku ve sadece okuduğun kelimeyi büyük harflerle yaz."},{inline_data:{mime_type:"image/jpeg",data:base64Img}}]}],generationConfig:{maxOutputTokens:30,temperature:0}})
+});
+
+    const data=await res.json();
+    const okunan=data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    if(okunan){
+     if(sonYaziOncesi)ctx.putImageData(sonYaziOncesi,0,0);else ctx.clearRect(0,0,c.width,c.height);
+      ctx.globalCompositeOperation='source-over';
+      ctx.fillStyle=sonRenk;
+      const punto=Math.min(Math.max(48,Math.round(h*0.9)),Math.round((w/Math.max(okunan.length,1))*1.5));
+      ctx.font=`bold ${punto}px Arial,sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(okunan,(x1+x2)/2,(y1+y2)/2);
+      tumNoktalar=[];
+    }
+  else if(data.error){ alert("Google Uyarısı: " + data.error.message); }
+}catch(err){
+    alert("Bağlantı hatası: "+err.message);
+  }
+  dBtn.querySelector('span').textContent="Düzelt";
+}
+</script>
+</body>
+</html>
+
+
+
+
+
